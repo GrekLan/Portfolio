@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+*.tsbuildinfo
+
+# env files
+.env
+.env*.local
+
+# vercel
+.vercel/
+.vercel.abhijeet-backup/
+
+# local artifacts
+media-src/
+preview/
+.claude/
+
+# os
+.DS_Store
+Thumbs.db

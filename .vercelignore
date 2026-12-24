@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+media-src
+.claude
+*.tsbuildinfo
+.env*.local
+preview
