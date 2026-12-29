@@ -252,8 +252,12 @@ export function JellyField({ zoneRef, intensity }: { zoneRef: RefObject<HTMLElem
   }, [zoneRef, reducedMotion]);
 
   return (
-    <div aria-hidden className="pointer-events-none sticky top-0 z-0 -mb-[100svh] h-[100svh] w-full overflow-hidden">
-      <canvas ref={canvasRef} className="block h-full w-full" />
+    // The absolute track is exactly as tall as the zone, so the sticky canvas stops at the zone's end.
+    // (A negative margin on the sticky box would let it run a full screen into the next chapter.)
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+      <div className="sticky top-0 h-screen max-h-full w-full overflow-hidden">
+        <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
     </div>
   );
 }

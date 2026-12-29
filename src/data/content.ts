@@ -125,7 +125,7 @@ export const nav: readonly NavItem[] = [
   { id: "missions", label: "Experience", kanji: "経歴", theme: "void", count: 3, hint: "Pick a stop on the route." },
   { id: "techniques", label: "Projects", kanji: "伏魔御廚子", theme: "shrine", count: 3, hint: "Catch five fingers to break the seal." },
   { id: "scroll", label: "Skills", kanji: "術式", theme: "shrine", count: 18, hint: "Choose a group of techniques." },
-  { id: "rankings", label: "Rankings", kanji: "等級", theme: "void", hint: "Numbers from the arena." },
+  { id: "rankings", label: "Rankings", kanji: "等級", theme: "shrine", hint: "Numbers from the arena." },
   { id: "leadership", label: "Leadership", kanji: "指導", theme: "paper", hint: "People I have led." },
   { id: "vow", label: "Contact", kanji: "縛り", theme: "void", hint: "Seal a binding vow." },
 ];

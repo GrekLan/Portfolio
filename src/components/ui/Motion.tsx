@@ -140,10 +140,11 @@ export function Section({
                 {kanji}
               </span>
             </p>
-            <h2 id={`${id}-title`} className="title-xl mt-6 overflow-hidden pb-[0.06em]">
+            <h2 id={`${id}-title`} className="title-xl mt-6 -mb-[0.16em] overflow-hidden pb-[0.22em]">
               <motion.span
                 className="block"
-                initial={reducedMotion ? false : { y: "105%" }}
+                // Must stay under 125%: past that the title starts fully clipped and never counts as in view.
+                initial={reducedMotion ? false : { y: "122%" }}
                 whileInView={{ y: 0 }}
                 viewport={{ once: true, margin: "-10% 0px" }}
                 // Quick out, soft landing: the title is readable within a beat of scrolling in.

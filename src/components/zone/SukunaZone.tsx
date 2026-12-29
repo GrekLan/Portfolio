@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppProvider";
 import { seal } from "@/data/content";
 import { refreshChapters } from "@/hooks/useActiveChapter";
 import { useMedia } from "@/hooks/useMedia";
+import { Rankings } from "../sections/Rankings";
 import { TechniqueScroll } from "../sections/TechniqueScroll";
 import { Techniques } from "../sections/Techniques";
 import { FugaReel } from "./FugaReel";
@@ -35,8 +36,8 @@ function SealTape({ broken }: { broken: boolean }) {
 }
 
 /**
- * Sukuna's zone: the projects and skills, sealed in a cursed case until five fingers come home.
- * Red jelly replaces the bubbles for the zone's whole height.
+ * Sukuna's zone: the projects and skills, sealed in a cursed case until five fingers come home,
+ * then the rankings. Red jelly replaces the bubbles for the zone's whole height.
  */
 export function SukunaZone() {
   const { sealBroken } = useApp();
@@ -63,6 +64,7 @@ export function SukunaZone() {
         <SealedSuitcase />
       )}
       <FugaReel />
+      <Rankings />
     </div>
   );
 }

@@ -15,7 +15,6 @@ import { EnterGate } from "./intro/EnterGate";
 import { About } from "./sections/About";
 import { Leadership } from "./sections/Leadership";
 import { Missions } from "./sections/Missions";
-import { Rankings } from "./sections/Rankings";
 import { Vow } from "./sections/Vow";
 import { SukunaZone } from "./zone/SukunaZone";
 
@@ -45,7 +44,6 @@ function Shell() {
         <About />
         <Missions />
         <SukunaZone />
-        <Rankings />
         <Leadership />
         <Vow />
       </main>

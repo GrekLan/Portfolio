@@ -367,7 +367,7 @@ export function Techniques() {
       chapter={4}
       kanji={domains.sukuna.kanji}
       theme="shrine"
-      title="Latest work"
+      title="Projects"
       aside={<p className="meta">{String(projects.length).padStart(2, "0")} projects</p>}
     >
       <ShrineStrip />
