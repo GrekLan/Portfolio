@@ -149,10 +149,14 @@ function Facts() {
 /** Orvae's entry: the action sits between two hairlines. */
 function EnterLine({ onEnter, buttonRef }: { onEnter: () => void; buttonRef: React.RefObject<HTMLButtonElement> }) {
   return (
-    <button ref={buttonRef} type="button" onClick={onEnter} className="group flex items-center gap-5 py-3 text-bone">
-      <span aria-hidden className="h-px w-6 bg-bone/40 transition-all duration-700 group-hover:w-24 group-hover:bg-bone sm:w-12" />
-      <span className="whitespace-nowrap font-display text-[0.95rem] uppercase tracking-[0.22em] sm:text-[1.05rem] sm:tracking-[0.28em]">Enter the domain</span>
-      <span aria-hidden className="h-px w-6 bg-bone/40 transition-all duration-700 group-hover:w-24 group-hover:bg-bone sm:w-12" />
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onEnter}
+      className="enter-cta group relative flex items-center gap-4 rounded-full bg-bone px-7 py-4 text-void transition-transform duration-300 hover:scale-[1.04] active:scale-[0.98] sm:px-9"
+    >
+      <span className="whitespace-nowrap font-display text-[0.95rem] uppercase tracking-[0.16em] sm:text-[1.05rem] sm:tracking-[0.2em]">Enter the domain</span>
+      <span aria-hidden className="text-lg leading-none transition-transform duration-300 group-hover:translate-x-1">→</span>
     </button>
   );
 }
@@ -160,7 +164,7 @@ function EnterLine({ onEnter, buttonRef }: { onEnter: () => void; buttonRef: Rea
 /**
  * Loader and gate. Route 66: contour rings, a big condensed counter, "Loading the domain" with a
  * script word, a route between two endpoints, "Did you know" facts. Then Route 66's title card with
- * Orvae's hairline "Enter" and a quiet "Enter without audio".
+ * a solid "Enter" button and a quiet "Enter without audio".
  */
 export function EnterGate() {
   const { stage, enter, skipIntro, lowEnd, reducedMotion } = useApp();
@@ -236,7 +240,7 @@ export function EnterGate() {
                   <span className="hidden sm:inline">· </span>LLM evaluation · Full-stack
                 </span>
               </p>
-              <div className="mt-10 flex flex-col items-center gap-3">
+              <div className="mt-7 flex flex-col items-center gap-5">
                 <EnterLine onEnter={() => enter(true)} buttonRef={enterRef} />
                 <div className="flex gap-6">
                   <button type="button" onClick={() => enter(false)} className="cond link-draw text-[0.75rem] tracking-[0.14em] text-bone/75">

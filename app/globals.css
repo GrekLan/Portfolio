@@ -343,3 +343,21 @@ html[data-stage="site"] .rise > span {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* The gate's Enter button: an outline ring ripples off it so it clearly reads as "press me". */
+.enter-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(238 233 225 / 0.75);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: enter-ring 2.2s ease-out infinite;
+}
+@keyframes enter-ring {
+  from { transform: scale(1); opacity: 0.8; }
+  70%, to { transform: scale(1.12, 1.45); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter-cta::after { inset: -6px; animation: none; opacity: 0.5; }
+}

@@ -35,8 +35,8 @@ All copy lives in **`src/data/content.ts`**:
 
 1. **Loader → gate** (Route 66 + Orvae). Contour rings sit behind a big condensed counter, with "Loading *the*
    domain" beneath. A route between two endpoints fills in as the Gojo clip, the voice line and the model preload,
-   and "Did you know" résumé facts rotate below. Then the name appears as a title card with Orvae's hairline
-   "Enter the domain", "Enter without audio" and "Skip the intro". Return visits within the session skip the gate.
+   and "Did you know" résumé facts rotate below. Then the name appears as a title card with a solid
+   "Enter the domain" button, "Enter without audio" and "Skip the intro". Return visits within the session skip the gate.
 2. **Unlimited Void.** An eye draws itself. The iris opens as a circular mask onto the Gojo clip, and 領域展開 turns
    into 無量空処 while the voice line plays. Void rings pulse. It ends as Route 66's transition: an organic hole tears open and the site shows through.
 3. **Site.** The chrome works like this:
