@@ -124,7 +124,7 @@ export const nav: readonly NavItem[] = [
   { id: "about", label: "About", kanji: "呪術師", theme: "paper", hint: "Scroll on: the engineer, briefly." },
   { id: "missions", label: "Experience", kanji: "経歴", theme: "void", count: 3, hint: "Pick a stop on the route." },
   { id: "techniques", label: "Projects", kanji: "伏魔御廚子", theme: "shrine", count: 3, hint: "Catch five fingers to break the seal." },
-  { id: "scroll", label: "Skills", kanji: "術式", theme: "shrine", count: 18, hint: "Choose a group of techniques." },
+  { id: "scroll", label: "Skills", kanji: "術式", theme: "shrine", count: 19, hint: "Choose a group of techniques." },
   { id: "rankings", label: "Rankings", kanji: "等級", theme: "shrine", hint: "Numbers from the arena." },
   { id: "leadership", label: "Leadership", kanji: "指導", theme: "paper", hint: "People I have led." },
   { id: "vow", label: "Contact", kanji: "縛り", theme: "void", hint: "Seal a binding vow." },
@@ -209,7 +209,7 @@ export const seal = {
 
 export const gradeCard = {
   grade: "Special",
-  techniques: ["Python", "C++", "Java"],
+  techniques: ["Python", "C++", "Java", "FastAPI", "Next.js"],
   affiliation: "Pranveer Singh Institute of Technology",
   stats: [
     { label: "DSA problems", value: 1000, suffix: "+", decimals: 0 },
@@ -234,7 +234,7 @@ export const about = {
   },
   quickFacts: [
     { label: "Focus", value: "LLM evaluation · Full-stack" },
-    { label: "Core techniques", value: "Python · C++ · Java" },
+    { label: "Core techniques", value: "Python · C++ · Java · FastAPI · Next.js" },
     { label: "Based in", value: "India" },
   ],
 } as const;
@@ -389,6 +389,7 @@ export const skills: readonly Skill[] = [
   { name: "Hugging Face", group: "Languages & Tools" },
   { name: "NeMo Guardrails", group: "Languages & Tools" },
   { name: "ReactJS", group: "Frameworks & Data" },
+  { name: "Next.js", group: "Frameworks & Data" },
   { name: "Spring Boot", group: "Frameworks & Data" },
   { name: "FastAPI", group: "Frameworks & Data" },
   { name: "MongoDB", group: "Frameworks & Data" },

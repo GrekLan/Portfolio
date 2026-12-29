@@ -155,9 +155,10 @@ describe("content integrity", () => {
     expect(rollPool.every((r) => ids.has(r.target))).toBe(true);
   });
 
-  it("lists all 18 resume skills once", () => {
-    expect(skills).toHaveLength(18);
-    expect(new Set(skills.map((s) => s.name)).size).toBe(18);
+  it("lists all 19 skills once, matching the nav count", () => {
+    expect(skills).toHaveLength(19);
+    expect(nav.find((n) => n.id === "scroll")?.count).toBe(skills.length);
+    expect(new Set(skills.map((s) => s.name)).size).toBe(19);
   });
 
   it("keeps the resume's key numbers", () => {
