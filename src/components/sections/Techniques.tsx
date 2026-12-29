@@ -57,6 +57,75 @@ function ChatMock() {
   );
 }
 
+const SEATS = 50;
+
+/** The load test as a seating plan: every contested seat sold, each exactly once. */
+function SeatsMock() {
+  return (
+    <div className="flex h-full flex-col justify-center gap-4 p-6 text-[0.85rem] sm:p-10" aria-hidden>
+      <p className="meta">Load test · {SEATS} contested seats</p>
+      <div className="rounded-full border border-line/15 py-1.5 text-center font-mono text-[0.66rem] uppercase tracking-[0.3em] text-muted">
+        Stage
+      </div>
+      <div className="grid grid-cols-10 gap-1.5 sm:gap-2">
+        {Array.from({ length: SEATS }, (_, i) => (
+          <span key={i} className="aspect-square rounded-t-[5px] rounded-b-[2px] bg-[rgb(var(--accent))]" />
+        ))}
+      </div>
+      <p className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.72rem]">
+        <span className="text-accent">50 sold</span>
+        <span className="text-muted">0 double-booked</span>
+      </p>
+    </div>
+  );
+}
+
+const TRACE = [
+  { step: "Guardrails", detail: "Question passes the safety check" },
+  { step: "Planner", detail: "Needs the documents: search" },
+  { step: "Retriever", detail: "15 chunks from Qdrant, best 5 kept" },
+  { step: "Responder", detail: "Answers from those 5 chunks" },
+] as const;
+
+/** One question's path through the RAG agent, in the order the graph runs it. */
+function TraceMock() {
+  return (
+    <div className="flex h-full flex-col justify-center gap-4 p-6 text-[0.85rem] sm:p-10" aria-hidden>
+      <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-white/[0.07] px-4 py-3">
+        How do you start Redis for a Kubernetes work queue?
+      </p>
+      <ol className="mt-2 space-y-4 border-l border-accent/50 pl-5">
+        {TRACE.map((t) => (
+          <li key={t.step} className="relative">
+            <span className="absolute -left-[1.55rem] top-1.5 h-2 w-2 rounded-full bg-[rgb(var(--accent))]" />
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-accent">{t.step}</p>
+            <p className="mt-0.5">{t.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** The project's headline numbers, two by two. */
+function Metrics({ metrics }: { metrics: NonNullable<Project["metrics"]> }) {
+  return (
+    <dl className="grid h-full grid-cols-2 border-t border-line/15 md:border-l md:border-t-0">
+      {metrics.map((m, i) => (
+        <div
+          key={m.label}
+          className={`flex flex-col-reverse justify-end gap-2 p-5 sm:p-7 ${i % 2 ? "border-l border-line/15" : ""} ${i > 1 ? "border-t border-line/15" : ""}`}
+        >
+          <dt className="meta">{m.label}</dt>
+          <dd className="whitespace-nowrap text-[clamp(1.7rem,3vw,2.7rem)] font-light leading-none tracking-[-0.04em]">{m.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const VISUALS = { chat: ChatMock, seats: SeatsMock, trace: TraceMock } as const;
+
 /** Itadori, Sukuna's vessel, stands inside the card. */
 function Vessel() {
   const { lowEnd, stage } = useApp();
@@ -182,6 +251,7 @@ function ProjectCard({ project }: { project: Project }) {
   // Portals need document.body, so they wait for the client (and avoid a hydration mismatch).
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const Visual = VISUALS[project.visual];
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
   const rotateX = useTransform(scrollYProgress, [0, 1], [reducedMotion ? 0 : 28, 0]);
@@ -207,13 +277,22 @@ function ProjectCard({ project }: { project: Project }) {
             </span>
             <span className="text-[0.72rem] font-semibold uppercase tracking-[0.14em]">Know more</span>
           </button>
-          <Magnetic>
-            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="pill-solid" onClick={() => audio.play("gamble")}>
-              Visit {project.name}
+          {project.liveUrl && (
+            <Magnetic>
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="pill-solid" onClick={() => audio.play("gamble")}>
+                Visit {project.name}
+                <ArrowUpRightIcon size={14} />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Magnetic>
+          )}
+          {project.repoUrl && (
+            <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className={project.liveUrl ? "pill" : "pill-solid"}>
+              View code
               <ArrowUpRightIcon size={14} />
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> for {project.name} on GitHub (opens in a new tab)</span>
             </a>
-          </Magnetic>
+          )}
         </div>
       </div>
 
@@ -231,8 +310,8 @@ function ProjectCard({ project }: { project: Project }) {
               transition={{ duration: 1.2, ease: APPEAR }}
             />
             <div className="grid overflow-hidden rounded-[12px] bg-[#170708] md:grid-cols-[1.1fr_0.9fr]">
-              <ChatMock />
-              <Vessel />
+              <Visual />
+              {project.metrics ? <Metrics metrics={project.metrics} /> : <Vessel />}
             </div>
           </motion.div>
         </div>
@@ -248,6 +327,19 @@ function ProjectCard({ project }: { project: Project }) {
             <p className="mt-2 leading-relaxed text-muted">{project.build}</p>
           </div>
         </div>
+        {project.highlights && (
+          <div className="mt-10 lg:max-w-3xl">
+            <p className="meta">What I achieved</p>
+            <ul className="mt-3 space-y-3">
+              {project.highlights.map((h) => (
+                <li key={h} className="relative pl-5 leading-relaxed">
+                  <span aria-hidden className="absolute left-0 top-[0.65em] h-1.5 w-1.5 rounded-full bg-[rgb(var(--accent))]" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <ul className="mt-8 flex flex-wrap gap-2" aria-label="Stack">
           {project.stack.map((s) => (
             <li key={s} className="chip">
@@ -276,7 +368,7 @@ export function Techniques() {
       kanji={domains.sukuna.kanji}
       theme="shrine"
       title="Latest work"
-      aside={<p className="meta">{String(projects.length).padStart(2, "0")} shipped · live with paying users</p>}
+      aside={<p className="meta">{String(projects.length).padStart(2, "0")} projects</p>}
     >
       <ShrineStrip />
       <div className="space-y-28">

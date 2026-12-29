@@ -2,13 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "@/context/AppProvider";
-import { chapters, profile } from "@/data/content";
+import { chapters } from "@/data/content";
 import { useActiveChapter } from "@/hooks/useActiveChapter";
-import { audio } from "@/lib/audio";
 
 /**
- * Story of Love's fixed bottom chrome: "Restart" on the left, a hint that changes with the chapter in the
- * middle, and a pill on the right ("View the book" there, the résumé here).
+ * Story of Love's fixed bottom chrome: "Restart" on the left and a hint that changes with the chapter in the
+ * middle. The résumé link sits in the hero, where recruiters see it first.
  */
 export function BottomBar() {
   const { stage, replayIntro, reducedMotion } = useApp();
@@ -40,14 +39,6 @@ export function BottomBar() {
             </motion.span>
           </AnimatePresence>
         </p>
-        <a
-          href={profile.resumeUrl}
-          download
-          onClick={() => audio.play("gamble")}
-          className="pill-solid pointer-events-auto h-9 justify-self-end normal-case tracking-normal"
-        >
-          Résumé ↗
-        </a>
       </div>
     </div>
   );

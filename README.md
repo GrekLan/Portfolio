@@ -42,7 +42,7 @@ All copy lives in **`src/data/content.ts`**:
 3. **Site.** The chrome works like this:
    - **Top bar:** Orvae's monogram and About pill, melon's links with superscript counts, Route 66's
      "Chapters visited 3/8" counter, and Orvae's Music pill.
-   - **Bottom bar:** Story of Love's "Replay intro ↻", a centred hint per chapter, and a Résumé pill.
+   - **Bottom bar:** Story of Love's "Replay intro ↻", and a centred hint per chapter. The Résumé pill sits in the hero.
    - **Right rail:** Orvae's hairline with one kanji per chapter.
 
    The chapters:
@@ -55,7 +55,7 @@ All copy lives in **`src/data/content.ts`**:
      and a keyboard button do the same; without WebGL it falls back to five buttons. Red WebGL metaball
      jelly replaces the bubbles here: hover sheds droplets, drag leaves a trail, click splits a blob.
      Logic lives in `src/lib/seal.ts` and `src/lib/jelly.ts` (tested in `zone.test.ts`).
-   - **Projects:** melon's tilted work card, plus Orvae's "Know more" blueprint of the architecture.
+   - **Projects:** a tilted work card per project with its numbers and achievements, plus Orvae's "Know more" blueprint of the architecture.
    - **Skills:** melon's Insights layout.
    - **Rankings:** melon's Pricing columns.
    - **Leadership:** a Story of Love interstitial.

@@ -4,22 +4,15 @@ import { about, gradeCard } from "@/data/content";
 import { Counter, Reveal, Section } from "../ui/Motion";
 
 /**
- * Chapter 02, after melon.studio's About: the page turns light, a huge light-weight statement carries
- * an inline round avatar, then narrow columns sit offset to the right.
+ * Chapter 02, after melon.studio's About: the page turns light, a huge light-weight statement,
+ * then narrow columns sit offset to the right.
  */
 export function About() {
   return (
     <Section id="about" chapter={2} kanji={about.kanji} theme="paper" title="About me">
       <Reveal>
         <p className="statement max-w-[22ch] sm:max-w-[28ch]">
-          I’m Aryansh
-          <span
-            aria-hidden
-            className="mx-[0.2em] inline-grid h-[0.92em] w-[0.92em] translate-y-[0.12em] place-items-center rounded-full bg-[#2f5fb8] align-baseline font-display text-[0.36em] tracking-normal text-[#f3ede6]"
-          >
-            AG
-          </span>
-          — a software engineer working where large language models meet rigorous engineering.
+          I’m Aryansh — a software engineer working where large language models meet rigorous engineering.
         </p>
       </Reveal>
 

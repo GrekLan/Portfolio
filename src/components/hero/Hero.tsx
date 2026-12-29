@@ -118,7 +118,17 @@ export function Hero() {
             <BlurWords text={profile.role} />
           </p>
           <p className="mt-2 text-muted">{profile.subtitleParts.slice(1).join(" · ")}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-4">
+          {/* Wide screens fit all three on one line; narrower ones drop "Know more" below. */}
+          <div className="mt-6 flex flex-wrap items-center gap-4 xl:w-max">
+            <button type="button" onClick={openShrine} className="pill">
+              Open the projects
+              <span aria-hidden className="hidden font-jp normal-case tracking-normal text-shrine-text sm:inline">
+                {domains.sukuna.kanji}
+              </span>
+            </button>
+            <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="pill-solid">
+              Résumé ↗<span className="sr-only"> (opens in a new tab)</span>
+            </a>
             <button type="button" onClick={() => goTo("about")} className="group flex items-center gap-3">
               <span className="round-btn" aria-hidden>
                 <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor">
@@ -126,12 +136,6 @@ export function Hero() {
                 </svg>
               </span>
               <span className="text-[0.72rem] font-semibold uppercase tracking-[0.14em]">Know more</span>
-            </button>
-            <button type="button" onClick={openShrine} className="pill">
-              Open the projects
-              <span aria-hidden className="font-jp normal-case tracking-normal text-shrine-text">
-                {domains.sukuna.kanji}
-              </span>
             </button>
           </div>
           <p className="mt-5 text-[0.75rem] text-muted">

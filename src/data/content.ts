@@ -54,9 +54,17 @@ export interface Project {
   readonly name: string;
   readonly tagline: string;
   readonly date: string;
-  readonly liveUrl: string;
+  /** At least one of liveUrl and repoUrl is set. */
+  readonly liveUrl?: string;
+  readonly repoUrl?: string;
+  /** Which mock the project card draws. */
+  readonly visual: "chat" | "seats" | "trace";
   readonly problem: string;
   readonly build: string;
+  /** Headline numbers, shown inside the card. */
+  readonly metrics?: readonly { readonly value: string; readonly label: string }[];
+  /** What was achieved, as bullet points under the card. */
+  readonly highlights?: readonly string[];
   readonly stack: readonly string[];
 }
 
@@ -115,7 +123,7 @@ export const links: readonly Link[] = [
 export const nav: readonly NavItem[] = [
   { id: "about", label: "About", kanji: "呪術師", theme: "paper", hint: "Scroll on: the engineer, briefly." },
   { id: "missions", label: "Experience", kanji: "経歴", theme: "void", count: 3, hint: "Pick a stop on the route." },
-  { id: "techniques", label: "Projects", kanji: "伏魔御廚子", theme: "shrine", count: 1, hint: "Catch five fingers to break the seal." },
+  { id: "techniques", label: "Projects", kanji: "伏魔御廚子", theme: "shrine", count: 3, hint: "Catch five fingers to break the seal." },
   { id: "scroll", label: "Skills", kanji: "術式", theme: "shrine", count: 18, hint: "Choose a group of techniques." },
   { id: "rankings", label: "Rankings", kanji: "等級", theme: "void", hint: "Numbers from the arena." },
   { id: "leadership", label: "Leadership", kanji: "指導", theme: "paper", hint: "People I have led." },
@@ -307,11 +315,66 @@ export const projects: readonly Project[] = [
     tagline: "AI communication coach SaaS",
     date: "Feb 2025",
     liveUrl: "https://www.unsent.site/",
+    visual: "chat",
     problem:
       "College peers kept asking for help crafting replies in tricky conversations. Unsent turns that coaching into a product, and organic users rely on it during live conversations.",
     build:
       "Next.js 14 App Router frontend, Node.js REST API, Groq-powered conversation analysis, PostgreSQL with Row Level Security, freemium tiers with Razorpay webhooks, Google OAuth 2.0, deployed on Vercel with Git CI/CD.",
     stack: ["Next.js 14", "Node.js", "Supabase", "PostgreSQL · RLS", "Groq LLM", "Razorpay", "Google OAuth", "Vercel"],
+  },
+  {
+    // Numbers: bench/results/comparison.md in the repo (k6, single-node Docker stack).
+    name: "Event Ticketing API",
+    tagline: "Seat reservations that never double-book",
+    date: "Dec 2026",
+    liveUrl: "https://event-ticketing-api-that-never-double.onrender.com/docs",
+    repoUrl: "https://github.com/GrekLan/Event_Ticketing_API_That_Never_Double_Books",
+    visual: "seats",
+    problem:
+      "When a popular show goes on sale, thousands of buyers race for the same seats. A naive “check if free, then insert” lets two people pay for the same one.",
+    build:
+      "An async FastAPI service where Redis takes the rush with atomic seat holds and PostgreSQL gives the guarantee: partial unique indexes make a second active ticket for the same seat impossible.",
+    metrics: [
+      { value: "50/50", label: "seats sold, 0 double-booked" },
+      { value: "1,000", label: "virtual users in the k6 load test" },
+      { value: "416", label: "requests per second, 0 errors" },
+      { value: "−81%", label: "hold p95 latency, 17.01 s to 3.23 s" },
+    ],
+    highlights: [
+      "Sold 50 of 50 contested seats with 0 double-bookings and 0 errors under a 1,000-user k6 load test at 416 req/s.",
+      "Cut hold p95 latency by 81%, from 17.01 s to 3.23 s, by taking the Redis lock before checking out a Postgres connection.",
+      "Raised throughput 2.7×, from 154 to 416 req/s, with the same 5-connection database pool.",
+      "Made checkout safe to retry with an Idempotency-Key and a hash of the request body, so a payment timeout never charges twice.",
+      "Deployed with Docker, with GitHub Actions running CI.",
+    ],
+    stack: ["Python", "FastAPI", "Redis · Lua", "PostgreSQL", "Docker", "k6", "GitHub Actions", "Render"],
+  },
+  {
+    // Counts come from the repo's code; it publishes no measured eval scores, so none are claimed.
+    name: "Enterprise RAG Agent",
+    tagline: "Agentic RAG over noisy documents",
+    date: "Dec 2026",
+    repoUrl: "https://github.com/GrekLan/Enterprise-RAG-",
+    visual: "trace",
+    problem:
+      "Company knowledge sits in mixed formats, buried among unrelated files. The agent has to find the right passage, and refuse questions it should not answer.",
+    build:
+      "A LangGraph agent behind FastAPI. NeMo Guardrails screen each question, a planner decides whether to search, Qdrant finds candidates, FlashRank reranks them locally and Llama 3.3 on Groq writes the answer.",
+    metrics: [
+      { value: "3", label: "agent nodes: planner, retriever, responder" },
+      { value: "15 → 5", label: "chunks retrieved, then reranked" },
+      { value: "5", label: "document formats parsed locally" },
+      { value: "6", label: "metrics in the evaluation suite" },
+    ],
+    highlights: [
+      "Planner answers small talk from conversation memory and only searches the documents when a question needs them.",
+      "Guardrails block off-topic, jailbreak and injection attempts before any retrieval runs.",
+      "Retrieves 15 candidates from Qdrant and keeps the best 5 after local FlashRank reranking.",
+      "Parses PDF, HTML, TXT, DOCX and PPTX on the machine, with no external OCR service.",
+      "Routes model calls through a Portkey gateway that retries, then falls back to a second Groq key.",
+      "Built an evaluation suite with 6 metrics, RAGAS plus tool correctness, over 15 question-and-answer cases and 6 guardrail cases.",
+    ],
+    stack: ["LangGraph", "FastAPI", "NeMo Guardrails", "Qdrant", "FlashRank", "Portkey · Groq", "RAGAS", "LangSmith"],
   },
 ];
 

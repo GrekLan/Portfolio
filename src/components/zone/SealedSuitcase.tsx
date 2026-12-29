@@ -222,7 +222,7 @@ export function SealedSuitcase() {
         <ul>
           {projects.map((p) => (
             <li key={p.name}>
-              <a href={p.liveUrl}>{p.name}</a>: {p.tagline}
+              <a href={p.liveUrl ?? p.repoUrl}>{p.name}</a>: {p.tagline}
             </li>
           ))}
         </ul>
