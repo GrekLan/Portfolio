@@ -1,5 +1,9 @@
-// Global sound manager. Howler is imported lazily on the first enable (a user gesture),
-// so no audio code or files load until the visitor opts in.
+// Global sound manager. Howler's code is fetched ahead of time (preload), but no audio context is
+// created and no sound file loads until the visitor opts in.
+//
+// iPhone notes. Safari only lets audio start inside the tap itself, so enable() must reach
+// ctx.resume() without awaiting anything first. And iOS mutes Web Audio while the phone is on silent
+// unless the page declares itself "playback" through the Audio Session API (Safari 16.4+).
 import type { Howl as HowlType } from "howler";
 
 export type SoundName = "gamble" | "gojo" | "sukuna" | "move";
@@ -22,6 +26,7 @@ type HowlerModule = typeof import("howler");
 
 let mod: HowlerModule | null = null;
 let loading: Promise<HowlerModule> | null = null;
+let ready = false;
 const sounds: Partial<Record<SoundName, HowlType>> = {};
 let enabled = false;
 let blocked = false;
@@ -31,26 +36,58 @@ let lastPop = 0;
 let lastClick = 0;
 let noiseBuffer: AudioBuffer | null = null;
 
-async function load(): Promise<HowlerModule> {
-  if (mod) return mod;
-  if (!loading) {
-    loading = import("howler").then((m) => {
-      m.Howler.volume(MASTER_VOLUME);
-      (Object.keys(SOURCES) as SoundName[]).forEach((name) => {
-        sounds[name] = new m.Howl({ src: [SOURCES[name]], preload: true, volume: name === "gamble" ? 0.9 : 1 });
-      });
+function fetchModule(): Promise<HowlerModule> {
+  loading ??= import("howler").then(
+    (m) => {
       mod = m;
       return m;
-    });
-  }
+    },
+    (err: unknown) => {
+      loading = null; // let the next tap try again
+      throw err;
+    },
+  );
   return loading;
+}
+
+/** iOS: "playback" sounds even on silent, as music apps do; "auto" gives the phone back its default. */
+function setSession(type: "playback" | "auto"): void {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (!session) return;
+  try {
+    session.type = type;
+  } catch {
+    /* unsupported value: keep the browser's default */
+  }
+}
+
+/** iOS also parks the context as "interrupted" after a call or a trip to another app. */
+function resume(): void {
+  const ctx = mod?.Howler.ctx;
+  if (enabled && ctx && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => undefined);
+}
+
+/** Creates the context and the sounds. Synchronous, so it stays inside the visitor's tap. */
+function start(m: HowlerModule): void {
+  if (!ready) {
+    ready = true;
+    m.Howler.volume(MASTER_VOLUME);
+    (Object.keys(SOURCES) as SoundName[]).forEach((name) => {
+      sounds[name] = new m.Howl({ src: [SOURCES[name]], preload: true, volume: name === "gamble" ? 0.9 : 1 });
+    });
+    // Any later tap revives audio the phone has paused.
+    ["touchend", "click", "keydown"].forEach((type) => document.addEventListener(type, resume, { capture: true, passive: true }));
+  }
+  enabled = true;
+  m.Howler.mute(false);
+  resume();
 }
 
 function context(): { ctx: AudioContext; out: AudioNode } | null {
   if (!enabled || !mod) return null;
   const { Howler } = mod;
   if (!Howler.usingWebAudio || !Howler.ctx || !Howler.masterGain) return null;
-  if (Howler.ctx.state === "suspended") void Howler.ctx.resume();
+  resume();
   return { ctx: Howler.ctx, out: Howler.masterGain };
 }
 
@@ -87,13 +124,21 @@ function noiseBurst(opts: { duration: number; from: number; to: number; gain: nu
 export const audio = {
   isEnabled: () => enabled,
 
-  /** Call from a user gesture. Loads Howler on first use. */
-  async enable(): Promise<boolean> {
+  /** Fetches the audio code early, so the first tap can start sound straight away. */
+  preload(): void {
+    if (!blocked) void fetchModule().catch(() => undefined);
+  },
+
+  /**
+   * Call from a user gesture. `overSilent` lets an iPhone on silent play sound: pass it only when the
+   * visitor asked for sound outright.
+   */
+  async enable(overSilent = false): Promise<boolean> {
     if (blocked) return false;
+    if (overSilent) setSession("playback");
     try {
-      const m = await load();
-      enabled = true;
-      m.Howler.mute(false);
+      // Awaiting even a finished promise would leave the tap, so only wait when the code isn't here yet.
+      start(mod ?? (await fetchModule()));
       return true;
     } catch (err) {
       console.error("Audio failed to load", err);
@@ -106,6 +151,7 @@ export const audio = {
     enabled = false;
     DOMAIN_SOUNDS.forEach((n) => sounds[n]?.stop());
     mod?.Howler.mute(true);
+    setSession("auto");
   },
 
   /** Reduced motion blocks all audio. */

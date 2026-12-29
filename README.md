@@ -76,6 +76,7 @@ All copy lives in **`src/data/content.ts`**:
 | Dice button                    | Roll: gamble sting + reel to a random project or fact    |
 
 **Sound** is off by default and only starts from a user gesture, at master volume 0.4.
+On iPhone, asking for sound also plays it while the phone is on silent (Audio Session API, Safari 16.4+).
 **Reduced motion** means no intro, no videos, no audio and no 3D. The bubbles are drawn once and the shrine button
 just scrolls to Projects.
 

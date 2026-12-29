@@ -134,6 +134,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       );
     };
     update();
+    audio.preload();
     setWebgl(gpu.webgl);
     if (readFlag(ENTERED_KEY)) setStage("site");
     if (readFlag(SEAL_KEY)) {
@@ -178,7 +179,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return;
     }
     mutedByUser.current = false;
-    void audio.enable().then((ok) => {
+    void audio.enable(true).then((ok) => {
       setSoundOn(ok);
       if (ok) audio.tick();
     });
@@ -197,7 +198,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       setStage("gojo");
       if (!withSound) return;
-      void audio.enable().then((ok) => {
+      void audio.enable(true).then((ok) => {
         setSoundOn(ok);
         if (ok) audio.play("gojo");
       });
